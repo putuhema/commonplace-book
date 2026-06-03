@@ -3,8 +3,6 @@ import {
   authorsRoutes,
   booksRoutes,
   entriesRoutes,
-  exportRoutes,
-  importRoutes,
   tagsRoutes,
 } from "./routes";
 
@@ -14,8 +12,6 @@ export const app = new Hono()
   .route("/books", booksRoutes)
   .route("/authors", authorsRoutes)
   .route("/tags", tagsRoutes)
-  .route("/export", exportRoutes)
-  .route("/import", importRoutes)
   .get("/health", (c) => c.json({ ok: true }));
 
 export type AppType = typeof app;

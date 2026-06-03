@@ -1,10 +1,8 @@
 import { Hono } from "hono";
-import type { BookStatus, EntryDraft, ExportPayload, ImportMode } from "@/lib/types";
+import type { BookStatus, EntryDraft } from "@/lib/types";
 import {
   createEntry,
   deleteEntry,
-  exportData,
-  importData,
   listAuthors,
   listBooks,
   listEntries,
@@ -100,35 +98,4 @@ export const authorsRoutes = new Hono().get("/", async (c) => {
 export const tagsRoutes = new Hono().get("/", async (c) => {
   const items = await listTags();
   return c.json({ tags: items });
-});
-
-export const exportRoutes = new Hono().get("/", async (c) => {
-  const data = await exportData();
-  return c.json(data);
-});
-
-export const importRoutes = new Hono().post("/", async (c) => {
-  const body = (await c.req.json().catch(() => null)) as {
-    mode?: ImportMode;
-    data?: ExportPayload;
-  } | null;
-
-  if (
-    !body ||
-    (body.mode !== "merge" && body.mode !== "replace") ||
-    !body.data ||
-    body.data.version !== 1
-  ) {
-    return c.json({ error: "Invalid import payload" }, 400);
-  }
-
-  try {
-    const result = await importData(body.data, body.mode);
-    return c.json(result);
-  } catch (err) {
-    return c.json(
-      { error: err instanceof Error ? err.message : "Import failed" },
-      400,
-    );
-  }
 });

@@ -4,8 +4,6 @@ export type BookStatus = "reading" | "finished" | "want";
 
 export type SortOrder = "newest" | "oldest" | "az";
 
-export type ImportMode = "merge" | "replace";
-
 export interface RelatedQuoteSnippet {
   id: string;
   content: string;
@@ -71,14 +69,3 @@ export interface BookRecord {
 
 /** @deprecated use BookRecord */
 export type BookSuggestion = Pick<BookRecord, "bookTitle" | "author">;
-
-export interface ExportPayload {
-  version: 1;
-  exportedAt: string;
-  entries: Entry[];
-}
-
-export interface ImportRequest {
-  mode: ImportMode;
-  data: ExportPayload;
-}

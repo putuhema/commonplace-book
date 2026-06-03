@@ -10,8 +10,6 @@ interface EntryCardProps {
   onDelete: (id: string) => void;
   onTagClick: (tag: string) => void;
   grouped?: boolean;
-  highlighted?: boolean;
-  highlightRef?: React.RefObject<HTMLElement | null>;
 }
 
 export function EntryCard({
@@ -20,8 +18,6 @@ export function EntryCard({
   onDelete,
   onTagClick,
   grouped = false,
-  highlighted = false,
-  highlightRef,
 }: EntryCardProps) {
   const isQuote = entry.type === "quote";
   const [copied, setCopied] = useState(false);
@@ -35,10 +31,7 @@ export function EntryCard({
   }
 
   return (
-    <article
-      ref={highlightRef as React.RefObject<HTMLElement>}
-      className={`entry ${highlighted ? "entry-highlight" : ""}`}
-    >
+    <article className="entry">
       {entry.type === "thought" && entry.title && (
         <h3 className="entry-thought-title">{entry.title}</h3>
       )}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { useMemo } from "react";
 import type { Entry, FilterType, QuoteEntry, SortOrder } from "@/lib/types";
 import { groupQuotesByBook } from "@/lib/utils";
 import { BookGroupSection } from "./BookGroupSection";
@@ -13,7 +13,6 @@ interface EntryListProps {
   activeTag: string | null;
   activeBookId: string | null;
   sortOrder: SortOrder;
-  highlightEntryId: string | null;
   onEdit: (entry: Entry) => void;
   onDelete: (id: string) => void;
   onTagClick: (tag: string) => void;
@@ -63,13 +62,10 @@ export function EntryList({
   activeTag,
   activeBookId,
   sortOrder,
-  highlightEntryId,
   onEdit,
   onDelete,
   onTagClick,
 }: EntryListProps) {
-  const highlightRef = useRef<HTMLElement | null>(null);
-
   const filtered = useMemo(
     () => filterEntries(entries, filter, search, activeTag, activeBookId),
     [entries, filter, search, activeTag, activeBookId],
@@ -82,12 +78,6 @@ export function EntryList({
     [filter, quotes, sortOrder],
   );
 
-  useEffect(() => {
-    if (highlightEntryId && highlightRef.current) {
-      highlightRef.current.scrollIntoView({ behavior: "smooth", block: "center" });
-    }
-  }, [highlightEntryId, filtered]);
-
   if (entries.length === 0) {
     return <p className="empty">Nothing written yet.</p>;
   }
@@ -99,8 +89,6 @@ export function EntryList({
   const cardProps = (entry: Entry, grouped?: boolean) => ({
     entry,
     grouped,
-    highlighted: entry.id === highlightEntryId,
-    highlightRef: entry.id === highlightEntryId ? highlightRef : undefined,
     onEdit,
     onDelete,
     onTagClick,
@@ -113,8 +101,6 @@ export function EntryList({
           <BookGroupSection
             key={group.key}
             group={group}
-            highlightEntryId={highlightEntryId}
-            highlightRef={highlightRef}
             onEdit={onEdit}
             onDelete={onDelete}
             onTagClick={onTagClick}
@@ -140,8 +126,6 @@ export function EntryList({
         <BookGroupSection
           key={group.key}
           group={group}
-          highlightEntryId={highlightEntryId}
-          highlightRef={highlightRef}
           onEdit={onEdit}
           onDelete={onDelete}
           onTagClick={onTagClick}

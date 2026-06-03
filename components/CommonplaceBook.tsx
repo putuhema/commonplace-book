@@ -5,22 +5,18 @@ import type {
   BookStatus,
   Entry,
   EntryDraft,
-  ExportPayload,
   FilterType,
   SortOrder,
 } from "@/lib/types";
 import {
-  downloadExport,
   useAuthors,
   useBooks,
   useCreateEntry,
   useDeleteEntry,
   useEntries,
-  useImportData,
   useTags,
   useUpdateEntry,
 } from "@/lib/hooks/use-entries";
-import { pickDailyQuote } from "@/lib/utils";
 import { BookIndex } from "./BookIndex";
 import { EntryForm } from "./EntryForm";
 import { EntryList } from "./EntryList";
@@ -41,25 +37,21 @@ export function CommonplaceBook() {
   const createEntry = useCreateEntry();
   const updateEntry = useUpdateEntry();
   const deleteEntry = useDeleteEntry();
-  const importData = useImportData();
 
   const [filter, setFilter] = useState<FilterType>("all");
   const [sortOrder, setSortOrder] = useState<SortOrder>("newest");
   const [search, setSearch] = useState("");
   const [activeTag, setActiveTag] = useState<string | null>(null);
   const [activeBookId, setActiveBookId] = useState<string | null>(null);
-  const [highlightEntryId, setHighlightEntryId] = useState<string | null>(null);
   const [panelOpen, setPanelOpen] = useState(false);
   const [editingEntry, setEditingEntry] = useState<Entry | undefined>();
   const [saveError, setSaveError] = useState<string | null>(null);
-  const importInputRef = useRef<HTMLInputElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   const isSaving =
     createEntry.isPending ||
     updateEntry.isPending ||
-    deleteEntry.isPending ||
-    importData.isPending;
+    deleteEntry.isPending;
 
   const quoteEntries = useMemo(
     () => entries.filter((e) => e.type === "quote"),
@@ -162,52 +154,6 @@ export function CommonplaceBook() {
     setActiveTag((current) => (current === tag ? null : tag));
   }, []);
 
-  const handleExport = useCallback(async () => {
-    try {
-      await downloadExport();
-    } catch (err) {
-      window.alert(err instanceof Error ? err.message : "Export failed");
-    }
-  }, []);
-
-  const handleImportClick = useCallback(() => {
-    importInputRef.current?.click();
-  }, []);
-
-  const handleImportFile = useCallback(
-    async (event: React.ChangeEvent<HTMLInputElement>) => {
-      const file = event.target.files?.[0];
-      event.target.value = "";
-      if (!file) return;
-
-      try {
-        const text = await file.text();
-        const data = JSON.parse(text) as ExportPayload;
-        const merge = window.confirm(
-          "OK = merge with existing entries. Cancel = replace everything.",
-        );
-        await importData.mutateAsync({
-          mode: merge ? "merge" : "replace",
-          data,
-        });
-      } catch (err) {
-        window.alert(err instanceof Error ? err.message : "Import failed");
-      }
-    },
-    [importData],
-  );
-
-  const handleDailyOpen = useCallback(() => {
-    const quote = pickDailyQuote(entries);
-    if (!quote) return;
-    setFilter("quote");
-    setActiveBookId(null);
-    setActiveTag(null);
-    setSearch("");
-    setHighlightEntryId(quote.id);
-    window.setTimeout(() => setHighlightEntryId(null), 4000);
-  }, [entries]);
-
   const handleBookStatusFilter = useCallback((status: BookStatus | "all") => {
     setBookStatusFilter(status);
     setActiveBookId(null);
@@ -240,20 +186,6 @@ export function CommonplaceBook() {
         <header className="page-header">
           <h1 className="page-title">Commonplace Book</h1>
           <div className="header-actions">
-            <button type="button" onClick={handleDailyOpen} className="link-btn">
-              Open
-            </button>
-            <button type="button" onClick={handleExport} className="link-btn">
-              Export
-            </button>
-            <button
-              type="button"
-              onClick={handleImportClick}
-              className="link-btn"
-              disabled={importData.isPending}
-            >
-              Import
-            </button>
             <button
               type="button"
               onClick={openCreate}
@@ -264,14 +196,6 @@ export function CommonplaceBook() {
             </button>
           </div>
         </header>
-
-        <input
-          ref={importInputRef}
-          type="file"
-          accept="application/json,.json"
-          className="sr-only"
-          onChange={handleImportFile}
-        />
 
         <BookIndex
           books={books}
@@ -356,7 +280,6 @@ export function CommonplaceBook() {
           activeTag={activeTag}
           activeBookId={activeBookId}
           sortOrder={sortOrder}
-          highlightEntryId={highlightEntryId}
           onEdit={openEdit}
           onDelete={handleDelete}
           onTagClick={handleTagClick}

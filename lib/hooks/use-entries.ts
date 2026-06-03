@@ -11,13 +11,11 @@ import {
   fetchAuthors,
   fetchBooks,
   fetchEntries,
-  fetchExport,
   fetchTags,
-  importDataRequest,
   updateEntryRequest,
 } from "@/lib/api/client";
 import { queryKeys } from "@/lib/api/query-keys";
-import type { BookStatus, EntryDraft, ExportPayload, ImportMode } from "@/lib/types";
+import type { BookStatus, EntryDraft } from "@/lib/types";
 
 function invalidateAll(queryClient: ReturnType<typeof useQueryClient>) {
   queryClient.invalidateQueries({ queryKey: queryKeys.entries });
@@ -77,26 +75,4 @@ export function useDeleteEntry() {
     mutationFn: deleteEntryRequest,
     onSuccess: () => invalidateAll(queryClient),
   });
-}
-
-export function useImportData() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: ({ mode, data }: { mode: ImportMode; data: ExportPayload }) =>
-      importDataRequest(mode, data),
-    onSuccess: () => invalidateAll(queryClient),
-  });
-}
-
-export async function downloadExport() {
-  const data = await fetchExport();
-  const blob = new Blob([JSON.stringify(data, null, 2)], {
-    type: "application/json",
-  });
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement("a");
-  anchor.href = url;
-  anchor.download = `commonplace-book-${new Date().toISOString().slice(0, 10)}.json`;
-  anchor.click();
-  URL.revokeObjectURL(url);
 }

@@ -5,8 +5,6 @@ import { EntryCard } from "./EntryCard";
 
 interface BookGroupSectionProps {
   group: BookGroup;
-  highlightEntryId: string | null;
-  highlightRef?: React.RefObject<HTMLElement | null>;
   onEdit: (entry: Entry) => void;
   onDelete: (id: string) => void;
   onTagClick: (tag: string) => void;
@@ -14,8 +12,6 @@ interface BookGroupSectionProps {
 
 export function BookGroupSection({
   group,
-  highlightEntryId,
-  highlightRef,
   onEdit,
   onDelete,
   onTagClick,
@@ -30,10 +26,6 @@ export function BookGroupSection({
             key={entry.id}
             entry={entry}
             grouped
-            highlighted={entry.id === highlightEntryId}
-            highlightRef={
-              entry.id === highlightEntryId ? highlightRef : undefined
-            }
             onEdit={onEdit}
             onDelete={onDelete}
             onTagClick={onTagClick}

@@ -133,14 +133,3 @@ export async function copyText(text: string): Promise<boolean> {
   }
 }
 
-function dateSeed(): number {
-  const now = new Date();
-  return now.getFullYear() * 10000 + (now.getMonth() + 1) * 100 + now.getDate();
-}
-
-export function pickDailyQuote(allEntries: Entry[]): QuoteEntry | null {
-  const quotes = allEntries.filter((e): e is QuoteEntry => e.type === "quote");
-  if (quotes.length === 0) return null;
-  const seed = dateSeed();
-  return quotes[seed % quotes.length] ?? null;
-}

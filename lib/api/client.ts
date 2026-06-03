@@ -1,11 +1,4 @@
-import type {
-  BookRecord,
-  BookStatus,
-  Entry,
-  EntryDraft,
-  ExportPayload,
-  ImportMode,
-} from "@/lib/types";
+import type { BookRecord, BookStatus, Entry, EntryDraft } from "@/lib/types";
 
 async function parseJson<T>(response: Response): Promise<T> {
   if (!response.ok) {
@@ -44,23 +37,6 @@ export async function fetchTags(): Promise<string[]> {
     await fetch("/api/tags", { cache: "no-store" }),
   );
   return data.tags;
-}
-
-export async function fetchExport(): Promise<ExportPayload> {
-  return parseJson<ExportPayload>(await fetch("/api/export", { cache: "no-store" }));
-}
-
-export async function importDataRequest(
-  mode: ImportMode,
-  data: ExportPayload,
-): Promise<{ imported: number }> {
-  return parseJson<{ imported: number }>(
-    await fetch("/api/import", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ mode, data }),
-    }),
-  );
 }
 
 export async function createEntryRequest(draft: EntryDraft): Promise<Entry> {
